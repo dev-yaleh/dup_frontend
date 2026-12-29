@@ -3,17 +3,17 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { CartProvider } from "./contexts/CartContext";
 import { TickerBar } from "./components/layout/TickerBar";
-import { Navbar } from "./components/layout/Navbar";
 import { Header } from "./components/layout/Header";
-import { ProductList } from "./components/shop/ProductList";
 import { CartDrawer } from "./components/shop/CartDrawer";
 import { Footer } from "./components/layout/Footer";
-import { AdminLogin } from "./pages/admin/AdminLogin";
-import { AdminDashboard } from "./pages/admin/AdminDashboard";
-import { AdminCreate } from "./pages/admin/AdminCreate";
-import { AdminOrders } from "./pages/admin/AdminOrders";
 import { apiFetch } from "./services/api";
 import type { Category, Product } from "./types";
+import { Navbar } from "./components/layout/NavBar";
+import { ProductList } from "./components/layout/ProductList";
+import { AdminLogin } from "./components/admin/AdminLogin";
+import { AdminDashboard } from "./components/admin/AdminDashboard";
+import { AdminCreate } from "./components/admin/AdminCreate";
+import { AdminOrders } from "./components/admin/AdminOrders";
 
 type View =
   | "HOME"
