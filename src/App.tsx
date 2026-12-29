@@ -16,22 +16,24 @@ import { AdminCreate } from "./components/admin/AdminCreate";
 import { AdminOrders } from "./components/admin/AdminOrders";
 import { Checkout } from "./components/shop/Checkout";
 import { ProductModal } from "./components/shop/ProductModal";
+import { UserAuth } from "./components/shop/UserAuth";
 
 type View =
   | "HOME"
   | "CHECKOUT"
+  | "USER_LOGIN"
   | "ADMIN_LOGIN"
   | "ADMIN_DASHBOARD"
   | "ADMIN_CREATE"
   | "ADMIN_ORDERS";
 
 function AppContent() {
-  const { isAdmin } = useAuth();
   const [view, setView] = useState<View>("HOME");
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const { isAdmin } = useAuth();
 
   const loadCatalog = () => {
     apiFetch<Category[]>("/categories")
@@ -61,9 +63,9 @@ function AppContent() {
       <TickerBar />
       <Navbar
         onGoHome={() => setView("HOME")}
-        onOpenAdmin={() =>
-          setView(isAdmin ? "ADMIN_DASHBOARD" : "ADMIN_LOGIN")
-        }
+        onOpenAdmin={() => setView(isAdmin ? "ADMIN_DASHBOARD" : "ADMIN_LOGIN")}
+        onOpenUserLogin={() => setView("USER_LOGIN")}
+        onLogout={() => setView("HOME")}
       />
 
       <main className="flex-1">
@@ -78,7 +80,14 @@ function AppContent() {
           </>
         )}
 
-        {view === "CHECKOUT" && <Checkout onBack={() => setView("HOME")} />}  
+        {view === "CHECKOUT" && <Checkout onBack={() => setView("HOME")} />}
+
+        {view === "USER_LOGIN" && (
+          <UserAuth
+            onSuccess={() => setView("HOME")}
+            onBack={() => setView("HOME")}
+          />
+        )}
 
         {view === "ADMIN_LOGIN" && (
           <AdminLogin onSuccess={() => setView("ADMIN_DASHBOARD")} />
@@ -87,6 +96,7 @@ function AppContent() {
         {view === "ADMIN_DASHBOARD" && isAdmin && (
           <AdminDashboard
             products={products}
+            categories={categories}
             onCreateNew={() => {
               setEditingProduct(null);
               setView("ADMIN_CREATE");
@@ -97,6 +107,7 @@ function AppContent() {
             }}
             onDelete={handleDeleteProduct}
             onGoOrders={() => setView("ADMIN_ORDERS")}
+            onCategoryCreated={loadCatalog}
           />
         )}
 
@@ -122,7 +133,7 @@ function AppContent() {
       <ProductModal
         product={selectedProduct}
         onClose={() => setSelectedProduct(null)}
-      />  
+      />
     </div>
   );
 }

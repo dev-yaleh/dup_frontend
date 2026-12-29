@@ -1,23 +1,50 @@
 import { useState } from "react";
-import { Plus, Package, Search, Edit, Trash2 } from "lucide-react";
-import type { Product } from "../../types";
+import { Plus, Package, Search, Edit, Trash2, Tag } from "lucide-react";
+import { apiFetch } from "../../services/api";
+import type { Category, Product } from "../../types";
 
 interface AdminDashboardProps {
   products: Product[];
+  categories: Category[];
   onCreateNew: () => void;
   onEdit: (product: Product) => void;
   onDelete: (id: number) => void;
   onGoOrders: () => void;
+  onCategoryCreated: () => void;
 }
 
 export function AdminDashboard({
   products,
+  categories,
   onCreateNew,
   onEdit,
   onDelete,
   onGoOrders,
+  onCategoryCreated,
 }: AdminDashboardProps) {
   const [search, setSearch] = useState("");
+  const [showCatForm, setShowCatForm] = useState(false);
+  const [catName, setCatName] = useState("");
+  const [catLoading, setCatLoading] = useState(false);
+
+  const handleCreateCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!catName.trim()) return;
+    setCatLoading(true);
+    try {
+      await apiFetch("/categories", {
+        method: "POST",
+        body: JSON.stringify({ name: catName.trim() }),
+      });
+      setCatName("");
+      setShowCatForm(false);
+      onCategoryCreated();
+    } catch (err: any) {
+      alert(err.message || "Erro ao cadastrar categoria.");
+    } finally {
+      setCatLoading(false);
+    }
+  };
 
   const filtered = [...products]
     .sort((a, b) => a.name.localeCompare(b.name))
@@ -34,6 +61,7 @@ export function AdminDashboard({
 
   return (
     <section className="max-w-7xl mx-auto px-4 py-12 space-y-6">
+      {/* Cabeçalho + Ações ADM */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2
           className="text-3xl uppercase"
@@ -44,11 +72,19 @@ export function AdminDashboard({
 
         <div className="flex flex-wrap gap-3">
           <button
+            onClick={() => setShowCatForm((prev) => !prev)}
+            className="inline-flex items-center gap-2 border border-current/25 px-4 py-2.5 font-mono text-xs uppercase font-bold hover:border-[#D90429] cursor-pointer"
+          >
+            <Tag size={14} /> Nova Categoria
+          </button>
+
+          <button
             onClick={onGoOrders}
             className="inline-flex items-center gap-2 border border-current/25 px-4 py-2.5 font-mono text-xs uppercase font-bold hover:border-[#D90429] cursor-pointer"
           >
             <Package size={14} /> Pedidos
           </button>
+
           <button
             onClick={onCreateNew}
             className="inline-flex items-center gap-2 bg-[#D90429] text-white px-4 py-2.5 font-mono text-xs uppercase font-bold hover:opacity-90 cursor-pointer"
@@ -57,6 +93,54 @@ export function AdminDashboard({
           </button>
         </div>
       </div>
+
+      {/* Formulário rápido de Nova Categoria */}
+      {showCatForm && (
+        <form
+          onSubmit={handleCreateCategory}
+          className="border border-current/15 p-4 bg-zinc-50 dark:bg-zinc-900/60 flex flex-wrap items-end gap-3"
+        >
+          <div className="flex-1 min-w-55">
+            <label className="block font-mono text-[11px] uppercase font-bold mb-1">
+              Nome da Categoria
+            </label>
+            <input
+              required
+              value={catName}
+              onChange={(e) => setCatName(e.target.value)}
+              placeholder="Ex.: Jaquetas Varsity"
+              className="w-full border border-current/20 bg-transparent px-3 py-2 font-mono text-xs focus:outline-none focus:border-[#D90429]"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={catLoading}
+            className="bg-[#D90429] text-white font-mono text-xs uppercase font-bold px-5 py-2.5 hover:opacity-90 cursor-pointer disabled:opacity-50"
+          >
+            {catLoading ? "Salvando..." : "Cadastrar Categoria"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowCatForm(false)}
+            className="border border-current/20 font-mono text-xs uppercase px-4 py-2.5 hover:border-[#D90429] cursor-pointer"
+          >
+            Cancelar
+          </button>
+
+          {categories.length > 0 && (
+            <div className="w-full pt-2 flex flex-wrap gap-1.5">
+              {categories.map((cat) => (
+                <span
+                  key={cat.id}
+                  className="font-mono text-[10px] uppercase px-2 py-1 border border-current/15 opacity-75"
+                >
+                  {cat.name}
+                </span>
+              ))}
+            </div>
+          )}
+        </form>
+      )}
 
       {/* Pesquisa global */}
       <div className="relative max-w-md">

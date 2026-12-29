@@ -1,15 +1,28 @@
-import { ShoppingBag, Sun, Moon, Lock } from "lucide-react";
+import { ShoppingBag, Sun, Moon, Lock, LogOut, User } from "lucide-react";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useCart } from "../../contexts/CartContext";
+import { useAuth } from "../../contexts/AuthContext";
 
 interface NavbarProps {
   onGoHome: () => void;
   onOpenAdmin: () => void;
+  onOpenUserLogin: () => void;
+  onLogout?: () => void;
 }
 
-export function Navbar({ onGoHome, onOpenAdmin }: NavbarProps) {
+export function Navbar({ onGoHome, onOpenAdmin, onOpenUserLogin, onLogout }: NavbarProps) {
   const { darkMode, toggleTheme } = useTheme();
   const { totalItems, openCart } = useCart();
+
+  const handleLogout = () => {
+    logout();
+    if (onLogout) {
+      onLogout();
+    } else {
+      onGoHome();
+    }
+  };
+  const { user, isAdmin, logout } = useAuth();
 
   return (
     <nav className="sticky top-0 z-40 border-b border-current/15 bg-white/95 dark:bg-zinc-950/95 backdrop-blur">
@@ -32,7 +45,8 @@ export function Navbar({ onGoHome, onOpenAdmin }: NavbarProps) {
           >
             {darkMode ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-
+          
+          {/* Área administrativa: oculta quando o admin está logado */}
           <button
             onClick={onOpenAdmin}
             aria-label="Área administrativa"
@@ -41,18 +55,45 @@ export function Navbar({ onGoHome, onOpenAdmin }: NavbarProps) {
             <Lock size={18} />
           </button>
 
-          <button
-            onClick={openCart}
-            aria-label="Abrir sacola"
-            className="relative p-2 hover:text-[#D90429] transition cursor-pointer"
-          >
-            <ShoppingBag size={20} />
-            {totalItems > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 bg-[#D90429] text-white text-[10px] font-mono font-bold w-4 h-4 rounded-full flex items-center justify-center">
-                {totalItems}
-              </span>
-            )}
-          </button>
+          {/* Login de Cliente: oculto quando já está logado */}
+          {!user && (
+            <button
+              onClick={onOpenUserLogin}
+              aria-label="Entrar como cliente"
+              title="Entrar como cliente"
+              className="p-2 hover:text-[#D90429] transition cursor-pointer"
+            >
+              <User size={18} />
+            </button>
+          )}
+
+          {/* Ícone de sair: vermelho por padrão e branco/preto no hover (inverso dos outros ícones) */}
+          {user && (
+            <button
+              onClick={handleLogout}
+              aria-label="Sair"
+              title="Sair"
+              className="p-2 text-[#D90429] hover:text-zinc-950 dark:hover:text-white transition cursor-pointer"
+            >
+              <LogOut size={18} />
+            </button>
+          )}
+
+          {/* Sacola: oculta quando o admin está logado */}
+          {!isAdmin && (
+            <button
+              onClick={openCart}
+              aria-label="Abrir sacola"
+              className="relative p-2 hover:text-[#D90429] transition cursor-pointer"
+            >
+              <ShoppingBag size={20} />
+              {totalItems > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 bg-[#D90429] text-white text-[10px] font-mono font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                  {totalItems}
+                </span>
+              )}
+            </button>
+          )}
         </div>
       </div>
     </nav>

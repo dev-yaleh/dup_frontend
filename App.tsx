@@ -84,7 +84,7 @@ function AppContent() {
       </main>
 
       <Footer />
-      <CartDrawer onCheckout={() => setView("CHECKOUT")} />
+      {!isAdmin && <CartDrawer onCheckout={() => setView("CHECKOUT")} />}
     </div>
   );
 }

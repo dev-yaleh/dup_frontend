@@ -50,7 +50,7 @@ export function AdminLogin({ onSuccess }: AdminLoginProps) {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@dup.com"
+              placeholder="E-mail do Administrador"
               className="w-full border border-current/20 bg-transparent px-3 py-2.5 font-mono text-xs focus:outline-none focus:border-[#D90429]"
             />
           </div>

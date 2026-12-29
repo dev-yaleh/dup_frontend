@@ -4,7 +4,7 @@ interface HeaderProps {
 
 export function Header({ onExploreDrops }: HeaderProps) {
   return (
-    <header className="relative w-full min-h-[520px] sm:min-h-[600px] border-b border-current/15 overflow-hidden bg-zinc-950 flex items-center">
+    <header className="relative w-full min-h-130 sm:min-h-150 border-b border-current/15 overflow-hidden bg-zinc-950 flex items-center">
       {/* Imagem de fundo do Banner */}
       <img
         src="https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=1600&q=80"
@@ -13,7 +13,7 @@ export function Header({ onExploreDrops }: HeaderProps) {
       />
 
       {/* Gradiente escuro para contraste no estilo Silent Luxury */}
-      <div className="absolute inset-0 bg-gradient-to-r from-zinc-950 via-zinc-950/75 to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-r from-zinc-950 via-zinc-950/75 to-transparent" />
 
       {/* Conteúdo com animação de entrada */}
       <div className="relative z-10 max-w-7xl mx-auto px-4 py-20 sm:py-28 w-full flex flex-col items-start gap-6 animate-fade-up">
