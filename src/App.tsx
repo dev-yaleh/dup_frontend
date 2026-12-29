@@ -15,6 +15,7 @@ import { AdminDashboard } from "./components/admin/AdminDashboard";
 import { AdminCreate } from "./components/admin/AdminCreate";
 import { AdminOrders } from "./components/admin/AdminOrders";
 import { Checkout } from "./components/shop/Checkout";
+import { ProductModal } from "./components/shop/ProductModal";
 
 type View =
   | "HOME"
@@ -30,6 +31,7 @@ function AppContent() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const loadCatalog = () => {
     apiFetch<Category[]>("/categories")
@@ -71,9 +73,7 @@ function AppContent() {
             <ProductList
               products={products}
               categories={categories}
-              onSelectProduct={(product) =>
-                console.log("Abrir modal do produto:", product.name)
-              }
+              onSelectProduct={(product) => setSelectedProduct(product)}
             />
           </>
         )}
@@ -119,6 +119,10 @@ function AppContent() {
 
       <Footer />
       <CartDrawer onCheckout={() => setView("CHECKOUT")} />
+      <ProductModal
+        product={selectedProduct}
+        onClose={() => setSelectedProduct(null)}
+      />  
     </div>
   );
 }
