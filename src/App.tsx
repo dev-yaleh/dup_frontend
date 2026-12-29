@@ -1,122 +1,147 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useState } from "react";
+import { ThemeProvider } from "./contexts/ThemeContext";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { CartProvider } from "./contexts/CartContext";
+import { TickerBar } from "./components/layout/TickerBar";
+import { Navbar } from "./components/layout/Navbar";
+import { Header } from "./components/layout/Header";
+import { ProductList } from "./components/shop/ProductList";
+import { CartDrawer } from "./components/shop/CartDrawer";
+import { Footer } from "./components/layout/Footer";
+import { AdminLogin } from "./pages/admin/AdminLogin";
+import { AdminDashboard } from "./pages/admin/AdminDashboard";
+import { AdminCreate } from "./pages/admin/AdminCreate";
+import { AdminOrders } from "./pages/admin/AdminOrders";
+import { apiFetch } from "./services/api";
+import type { Category, Product } from "./types";
 
-function App() {
-  const [count, setCount] = useState(0)
+type View =
+  | "HOME"
+  | "CHECKOUT"
+  | "ADMIN_LOGIN"
+  | "ADMIN_DASHBOARD"
+  | "ADMIN_CREATE"
+  | "ADMIN_ORDERS";
+
+function AppContent() {
+  const { isAdmin } = useAuth();
+  const [view, setView] = useState<View>("HOME");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+
+  const loadCatalog = () => {
+    apiFetch<Category[]>("/categories")
+      .then(setCategories)
+      .catch(() => setCategories([]));
+    apiFetch<Product[]>("/products")
+      .then(setProducts)
+      .catch(() => setProducts([]));
+  };
+
+  useEffect(() => {
+    loadCatalog();
+  }, []);
+
+  const handleDeleteProduct = async (id: number) => {
+    if (!confirm("Deseja realmente excluir este produto?")) return;
+    await apiFetch(`/products/${id}`, { method: "DELETE" });
+    loadCatalog();
+  };
+
+  const scrollToDrops = () => {
+    document.getElementById("drops")?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="min-h-screen flex flex-col bg-white text-zinc-950 dark:bg-zinc-950 dark:text-zinc-100 transition-colors">
+      <TickerBar />
+      <Navbar
+        onGoHome={() => setView("HOME")}
+        onOpenAdmin={() =>
+          setView(isAdmin ? "ADMIN_DASHBOARD" : "ADMIN_LOGIN")
+        }
+      />
 
-      <div className="ticks"></div>
+      <main className="flex-1">
+        {view === "HOME" && (
+          <>
+            <Header onExploreDrops={scrollToDrops} />
+            <ProductList
+              products={products}
+              categories={categories}
+              onSelectProduct={(product) =>
+                console.log("Abrir modal do produto:", product.name)
+              }
+            />
+          </>
+        )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {view === "CHECKOUT" && (
+          <section className="max-w-3xl mx-auto px-4 py-16">
+            <h2
+              className="text-3xl uppercase mb-4"
+              style={{ fontFamily: "'Anton', sans-serif" }}
+            >
+              Checkout
+            </h2>
+            <p className="font-mono text-xs opacity-70">
+              Pronto para conectar com POST /api/orders.
+            </p>
+          </section>
+        )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        {view === "ADMIN_LOGIN" && (
+          <AdminLogin onSuccess={() => setView("ADMIN_DASHBOARD")} />
+        )}
+
+        {view === "ADMIN_DASHBOARD" && isAdmin && (
+          <AdminDashboard
+            products={products}
+            onCreateNew={() => {
+              setEditingProduct(null);
+              setView("ADMIN_CREATE");
+            }}
+            onEdit={(product) => {
+              setEditingProduct(product);
+              setView("ADMIN_CREATE");
+            }}
+            onDelete={handleDeleteProduct}
+            onGoOrders={() => setView("ADMIN_ORDERS")}
+          />
+        )}
+
+        {view === "ADMIN_CREATE" && isAdmin && (
+          <AdminCreate
+            categories={categories}
+            editingProduct={editingProduct}
+            onCancel={() => setView("ADMIN_DASHBOARD")}
+            onSaved={() => {
+              loadCatalog();
+              setView("ADMIN_DASHBOARD");
+            }}
+          />
+        )}
+
+        {view === "ADMIN_ORDERS" && isAdmin && (
+          <AdminOrders onBack={() => setView("ADMIN_DASHBOARD")} />
+        )}
+      </main>
+
+      <Footer />
+      <CartDrawer onCheckout={() => setView("CHECKOUT")} />
+    </div>
+  );
 }
 
-export default App
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AuthProvider>
+        <CartProvider>
+          <AppContent />
+        </CartProvider>
+      </AuthProvider>
+    </ThemeProvider>
+  );
+}
