@@ -14,6 +14,7 @@ import { AdminLogin } from "./components/admin/AdminLogin";
 import { AdminDashboard } from "./components/admin/AdminDashboard";
 import { AdminCreate } from "./components/admin/AdminCreate";
 import { AdminOrders } from "./components/admin/AdminOrders";
+import { Checkout } from "./components/shop/Checkout";
 
 type View =
   | "HOME"
@@ -77,19 +78,7 @@ function AppContent() {
           </>
         )}
 
-        {view === "CHECKOUT" && (
-          <section className="max-w-3xl mx-auto px-4 py-16">
-            <h2
-              className="text-3xl uppercase mb-4"
-              style={{ fontFamily: "'Anton', sans-serif" }}
-            >
-              Checkout
-            </h2>
-            <p className="font-mono text-xs opacity-70">
-              Pronto para conectar com POST /api/orders.
-            </p>
-          </section>
-        )}
+        {view === "CHECKOUT" && <Checkout onBack={() => setView("HOME")} />}  
 
         {view === "ADMIN_LOGIN" && (
           <AdminLogin onSuccess={() => setView("ADMIN_DASHBOARD")} />
