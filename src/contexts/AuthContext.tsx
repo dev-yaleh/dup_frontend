@@ -14,6 +14,7 @@ interface AuthContextData {
   loginUser: (email: string, password: string) => Promise<void>;
   loginAdmin: (email: string, password: string) => Promise<void>;
   logout: () => void;
+  loginWithGoogle: (idToken: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextData>({} as AuthContextData);
@@ -25,8 +26,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const [token, setToken] = useState<string | null>(() =>
-    localStorage.getItem("dup_token")
+    localStorage.getItem("dup_token"),
   );
+
+  const loginWithGoogle = async (idToken: string) => {
+    const data = await apiFetch<AuthResponse>("/auth/google", {
+      method: "POST",
+      body: JSON.stringify({ idToken }),
+    });
+    persistSession(data);
+  };
 
   const persistSession = (data: AuthResponse) => {
     setToken(data.token);
@@ -65,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         token,
         isAdmin: user?.role === "ADMIN",
         loginUser,
+        loginWithGoogle,
         loginAdmin,
         logout,
       }}

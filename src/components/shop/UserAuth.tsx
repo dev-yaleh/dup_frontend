@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { User, ArrowLeft } from "lucide-react";
+import { GoogleLogin } from "@react-oauth/google";
 import { useAuth } from "../../contexts/AuthContext";
 import { apiFetch } from "../../services/api";
 
@@ -9,7 +10,7 @@ interface UserAuthProps {
 }
 
 export function UserAuth({ onSuccess, onBack }: UserAuthProps) {
-  const { loginUser } = useAuth();
+  const { loginUser, loginWithGoogle } = useAuth();
   const [isRegister, setIsRegister] = useState(false);
 
   const [name, setName] = useState("");
@@ -140,6 +141,35 @@ export function UserAuth({ onSuccess, onBack }: UserAuthProps) {
               : "Entrar"}
           </button>
         </form>
+
+        <div className="flex items-center gap-3">
+          <div className="h-px flex-1 bg-current/15" />
+          <span className="font-mono text-[10px] uppercase opacity-60">ou</span>
+          <div className="h-px flex-1 bg-current/15" />
+        </div>
+
+        <div className="flex justify-center">
+          <GoogleLogin
+            onSuccess={async (credentialResponse) => {
+              try {
+                setError("");
+                setMessage("");
+                if (!credentialResponse.credential) {
+                  throw new Error("Token do Google não recebido.");
+                }
+                await loginWithGoogle(credentialResponse.credential);
+                onSuccess();
+              } catch (err: any) {
+                setError(err.message || "Erro ao entrar com Google.");
+              }
+            }}
+            onError={() => setError("Falha ao autenticar com o Google.")}
+            theme="filled_black"
+            size="large"
+            width="100%"
+            text="continue_with"
+          />
+        </div>
 
         <button
           type="button"

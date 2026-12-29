@@ -13,21 +13,34 @@ export interface Category {
   slug: string;
 }
 
+export interface ProductVariant {
+  id: number;
+  sku: string;
+  color: string;
+  size: string;
+  stock: number;
+}
+
 export interface Product {
   id: number;
   name: string;
   description: string;
   price: number;
   discountPercent?: number;
+  discount_percent?: number;
   stock: number;
   categoryId?: number;
+  category_id?: number;
+  category_name?: string;
   colors: string[];
   sizes: string[];
   images: string[];
+  variants?: ProductVariant[];
 }
 
 export interface CartItem {
   product: Product;
+  variantId?: number;
   color: string;
   size: string;
   quantity: number;
@@ -41,6 +54,17 @@ export type OrderStatus =
   | "ENTREGUE"
   | "CANCELADO";
 
+export interface OrderItem {
+  id?: number;
+  product_id: number;
+  variant_id?: number;
+  product_name?: string;
+  quantity: number;
+  unit_price: number;
+  color?: string;
+  size?: string;
+}
+
 export interface Order {
   id: number;
   user_id: number;
@@ -49,5 +73,8 @@ export interface Order {
   status: OrderStatus;
   shipping_address: Record<string, string>;
   pix_code?: string | null;
+  pix_qr_code?: string | null;
+  pix_qr_code_base64?: string | null;
   created_at: string;
+  items?: OrderItem[];
 }
