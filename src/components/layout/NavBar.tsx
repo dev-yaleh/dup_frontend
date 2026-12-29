@@ -1,4 +1,4 @@
-import { ShoppingBag, Sun, Moon, Lock, LogOut, User } from "lucide-react";
+import { ShoppingBag, Sun, Moon, Lock, LogOut, User, Package } from "lucide-react";
 import { useTheme } from "../../contexts/ThemeContext";
 import { useCart } from "../../contexts/CartContext";
 import { useAuth } from "../../contexts/AuthContext";
@@ -7,12 +7,20 @@ interface NavbarProps {
   onGoHome: () => void;
   onOpenAdmin: () => void;
   onOpenUserLogin: () => void;
+  onOpenMyOrders: () => void;
   onLogout?: () => void;
 }
 
-export function Navbar({ onGoHome, onOpenAdmin, onOpenUserLogin, onLogout }: NavbarProps) {
+export function Navbar({
+  onGoHome,
+  onOpenAdmin,
+  onOpenUserLogin,
+  onOpenMyOrders,
+  onLogout,
+}: NavbarProps) {
   const { darkMode, toggleTheme } = useTheme();
   const { totalItems, openCart } = useCart();
+  const { user, isAdmin, logout } = useAuth();
 
   const handleLogout = () => {
     logout();
@@ -22,7 +30,6 @@ export function Navbar({ onGoHome, onOpenAdmin, onOpenUserLogin, onLogout }: Nav
       onGoHome();
     }
   };
-  const { user, isAdmin, logout } = useAuth();
 
   return (
     <nav className="sticky top-0 z-40 border-b border-current/15 bg-white/95 dark:bg-zinc-950/95 backdrop-blur">
@@ -45,8 +52,8 @@ export function Navbar({ onGoHome, onOpenAdmin, onOpenUserLogin, onLogout }: Nav
           >
             {darkMode ? <Sun size={18} /> : <Moon size={18} />}
           </button>
-          
-          {/* Área administrativa: oculta quando o admin está logado */}
+
+          {/* Área administrativa */}
           <button
             onClick={onOpenAdmin}
             aria-label="Área administrativa"
@@ -54,6 +61,18 @@ export function Navbar({ onGoHome, onOpenAdmin, onOpenUserLogin, onLogout }: Nav
           >
             <Lock size={18} />
           </button>
+
+          {/* Meus Pedidos: visível apenas para cliente logado (USER) */}
+          {user && !isAdmin && (
+            <button
+              onClick={onOpenMyOrders}
+              aria-label="Meus pedidos"
+              title="Meus pedidos"
+              className="p-2 hover:text-[#D90429] transition cursor-pointer"
+            >
+              <Package size={18} />
+            </button>
+          )}
 
           {/* Login de Cliente: oculto quando já está logado */}
           {!user && (
@@ -67,7 +86,7 @@ export function Navbar({ onGoHome, onOpenAdmin, onOpenUserLogin, onLogout }: Nav
             </button>
           )}
 
-          {/* Ícone de sair: vermelho por padrão e branco/preto no hover (inverso dos outros ícones) */}
+          {/* Ícone de sair: vermelho por padrão e branco/preto no hover */}
           {user && (
             <button
               onClick={handleLogout}

@@ -17,11 +17,13 @@ import { AdminOrders } from "./components/admin/AdminOrders";
 import { Checkout } from "./components/shop/Checkout";
 import { ProductModal } from "./components/shop/ProductModal";
 import { UserAuth } from "./components/shop/UserAuth";
+import { MyOrders } from "./components/shop/MyOrders";
 
 type View =
   | "HOME"
   | "CHECKOUT"
   | "USER_LOGIN"
+  | "MY_ORDERS"
   | "ADMIN_LOGIN"
   | "ADMIN_DASHBOARD"
   | "ADMIN_CREATE"
@@ -65,6 +67,7 @@ function AppContent() {
         onGoHome={() => setView("HOME")}
         onOpenAdmin={() => setView(isAdmin ? "ADMIN_DASHBOARD" : "ADMIN_LOGIN")}
         onOpenUserLogin={() => setView("USER_LOGIN")}
+        onOpenMyOrders={() => setView("MY_ORDERS")}
         onLogout={() => setView("HOME")}
       />
 
@@ -87,6 +90,10 @@ function AppContent() {
             onSuccess={() => setView("HOME")}
             onBack={() => setView("HOME")}
           />
+        )}
+
+        {view === "MY_ORDERS" && (
+          <MyOrders onBack={() => setView("HOME")} />
         )}
 
         {view === "ADMIN_LOGIN" && (
