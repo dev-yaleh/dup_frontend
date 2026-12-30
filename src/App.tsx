@@ -15,11 +15,13 @@ import { AdminDashboard } from "./components/admin/AdminDashboard";
 import { AdminOrders } from "./components/admin/AdminOrders";
 import { ProductModal } from "./components/shop/ProductModal";
 import { Checkout } from "./components/shop/Checkout";
+import { MyOrders } from "./components/shop/MyOrders";
 
 type View =
   | "HOME"
   | "CHECKOUT"
   | "USER_LOGIN"
+  | "MY_ORDERS"
   | "ADMIN_LOGIN"
   | "ADMIN_DASHBOARD"
   | "ADMIN_CREATE"
@@ -104,7 +106,7 @@ function AppContent() {
         onGoHome={() => setView("HOME")}
         onOpenAdmin={() => setView(isAdmin ? "ADMIN_DASHBOARD" : "ADMIN_LOGIN")}
         onOpenUserLogin={() => setView("USER_LOGIN")}
-        onOpenMyOrders={() => setView("HOME")}
+        onOpenMyOrders={() => setView(user ? "MY_ORDERS" : "USER_LOGIN")}
       />
 
       {/* Barra de navegação rápida quando logado como ADM */}
@@ -184,7 +186,10 @@ function AppContent() {
                         key={product.id}
                         className="border border-current/15 bg-zinc-50 dark:bg-zinc-900/50 flex flex-col overflow-hidden group"
                       >
-                        <div className="aspect-square bg-zinc-200 dark:bg-zinc-800 overflow-hidden">
+                        <div
+                          onClick={() => setSelectedProduct(product)}
+                          className="aspect-square bg-zinc-200 dark:bg-zinc-800 overflow-hidden cursor-pointer"
+                        >
                           {imgUrl ? (
                             <img
                               src={imgUrl}
@@ -200,7 +205,9 @@ function AppContent() {
 
                         <div className="p-4 space-y-3 flex-1 flex flex-col justify-between">
                           <div>
-                            <h3 className="font-bold text-sm uppercase">
+                            <h3 
+                            onClick={() => setSelectedProduct(product)}
+                            className="font-bold text-sm uppercase">
                               {product.name}
                             </h3>
                             {(product as any).category_name && (
@@ -346,6 +353,8 @@ function AppContent() {
         {view === "ADMIN_ORDERS" && isAdmin && (
           <AdminOrders onBack={() => setView("ADMIN_DASHBOARD")} />
         )}
+
+        {view === "MY_ORDERS" && <MyOrders onBack={() => setView("HOME")} />}
       </main>
 
       <Footer />

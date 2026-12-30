@@ -1,114 +1,159 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Package } from "lucide-react";
+import { ArrowLeft, RefreshCw, Package } from "lucide-react";
 import { apiFetch } from "../../services/api";
-import type { Order } from "../../types";
 
 interface MyOrdersProps {
   onBack: () => void;
 }
 
-const STATUS_STYLE: Record<string, string> = {
-  AGUARDANDO_PAGAMENTO: "bg-amber-500/15 text-amber-500 border-amber-500/30",
-  PAGO: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30",
-  EM_PREPARACAO: "bg-blue-500/15 text-blue-500 border-blue-500/30",
-  SEPARANDO: "bg-blue-500/15 text-blue-500 border-blue-500/30",
-  ENVIADO: "bg-purple-500/15 text-purple-500 border-purple-500/30",
-  ENTREGUE: "bg-emerald-500/15 text-emerald-500 border-emerald-500/30",
-  CANCELADO: "bg-[#D90429]/15 text-[#D90429] border-[#D90429]/30",
-};
+interface CustomerOrder {
+  id: number;
+  total_amount?: number;
+  total?: number;
+  payment_method?: string;
+  status: string;
+  shipping_address?: string | Record<string, any>;
+  created_at?: string;
+}
 
 export function MyOrders({ onBack }: MyOrdersProps) {
-  const [orders, setOrders] = useState<Order[]>([]);
+  const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<string | null>(null);
+
+  const loadMyOrders = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await apiFetch<CustomerOrder[]>("/orders/me");
+      setOrders(Array.isArray(data) ? data : []);
+    } catch (err: any) {
+      setError(
+        err?.message || "Não foi possível carregar seus pedidos no momento."
+      );
+      setOrders([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const loadOrders = async () => {
-      try {
-        setLoading(true);
-        setError("");
-        const data = await apiFetch<Order[]>("/orders/me");
-        setOrders(data);
-      } catch (err: any) {
-        setError(err.message || "Erro ao carregar seus pedidos.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadOrders();
+    loadMyOrders();
   }, []);
 
-  return (
-    <section className="max-w-4xl mx-auto px-4 py-12 space-y-6">
-      <button
-        onClick={onBack}
-        className="inline-flex items-center gap-2 font-mono text-xs uppercase hover:text-[#D90429] cursor-pointer"
-      >
-        <ArrowLeft size={14} /> Voltar para a Loja
-      </button>
+  const formatCurrency = (value?: number) =>
+    `R$ ${Number(value || 0).toFixed(2).replace(".", ",")}`;
 
-      <div className="flex items-center gap-3">
-        <Package className="text-[#D90429]" size={24} />
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return "—";
+    return new Date(dateStr).toLocaleDateString("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+  };
+
+  const formatAddress = (addr?: string | Record<string, any>) => {
+    if (!addr) return "—";
+    try {
+      const parsed = typeof addr === "string" ? JSON.parse(addr) : addr;
+      return [parsed.street, parsed.city, parsed.state, parsed.zipCode]
+        .filter(Boolean)
+        .join(" • ");
+    } catch {
+      return String(addr);
+    }
+  };
+
+  return (
+    <section className="max-w-5xl mx-auto px-4 py-12 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-current/15 pb-4">
         <h2
-          className="text-3xl uppercase tracking-wide"
+          className="text-3xl uppercase"
           style={{ fontFamily: "'Anton', sans-serif" }}
         >
           Meus <span className="text-[#D90429]">Pedidos</span>
         </h2>
+
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={loadMyOrders}
+            disabled={loading}
+            className="inline-flex items-center gap-2 border border-current/25 px-4 py-2 font-mono text-xs uppercase font-bold hover:border-[#D90429] disabled:opacity-50 cursor-pointer"
+          >
+            <RefreshCw size={14} className={loading ? "animate-spin" : ""} />
+            Atualizar
+          </button>
+
+          <button
+            type="button"
+            onClick={onBack}
+            className="inline-flex items-center gap-2 border border-current/25 px-4 py-2 font-mono text-xs uppercase font-bold hover:border-[#D90429] cursor-pointer"
+          >
+            <ArrowLeft size={14} /> Voltar à Loja
+          </button>
+        </div>
       </div>
 
-      {loading && (
-        <p className="font-mono text-xs uppercase opacity-60">
-          Carregando seus pedidos...
+      {error && (
+        <p className="font-mono text-xs text-[#D90429] border border-[#D90429]/30 bg-[#D90429]/5 p-3">
+          {error}
         </p>
       )}
 
-      {error && (
-        <p className="font-mono text-xs text-[#D90429] font-bold">{error}</p>
-      )}
-
-      {!loading && !error && orders.length === 0 && (
-        <div className="border border-current/15 p-10 text-center space-y-2 bg-white dark:bg-zinc-900/40">
-          <p className="font-mono text-xs uppercase opacity-70">
-            Você ainda não fez nenhum pedido.
+      {loading ? (
+        <p className="font-mono text-xs opacity-60 py-8">
+          Carregando seus pedidos...
+        </p>
+      ) : orders.length === 0 ? (
+        <div className="border border-current/15 p-12 text-center space-y-3 bg-zinc-50 dark:bg-zinc-900/40">
+          <Package size={32} className="mx-auto opacity-40" />
+          <p className="font-mono text-xs opacity-70">
+            Você ainda não realizou nenhum pedido.
           </p>
+          <button
+            type="button"
+            onClick={onBack}
+            className="bg-[#D90429] text-white px-5 py-2.5 font-mono text-xs uppercase font-bold hover:opacity-90 cursor-pointer"
+          >
+            Explorar Drops
+          </button>
         </div>
-      )}
-
-      {!loading && !error && orders.length > 0 && (
+      ) : (
         <div className="space-y-4">
           {orders.map((order) => (
-            <div
+            <article
               key={order.id}
-              className="border border-current/15 p-5 bg-white dark:bg-zinc-900/40 space-y-3"
+              className="border border-current/15 p-5 bg-zinc-50 dark:bg-zinc-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-xs"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="font-mono text-xs">
-                  <span className="font-bold">Pedido #{order.id}</span>
-                  <span className="opacity-60 ml-3">
-                    {new Date(order.created_at).toLocaleDateString("pt-BR")}
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="font-bold text-sm">
+                    Pedido #{order.id}
+                  </span>
+                  <span className="px-2 py-0.5 bg-[#D90429] text-white text-[10px] font-bold uppercase">
+                    {order.status.replace(/_/g, " ")}
                   </span>
                 </div>
 
-                <span
-                  className={`font-mono text-[10px] uppercase font-bold px-2.5 py-1 border ${
-                    STATUS_STYLE[order.status] || "border-current/20"
-                  }`}
-                >
-                  {order.status.replace(/_/g, " ")}
-                </span>
+                <p className="opacity-70">
+                  Data: {formatDate(order.created_at)} • Pagamento:{" "}
+                  {order.payment_method || "—"}
+                </p>
+
+                <p className="opacity-60 text-[11px]">
+                  Entrega: {formatAddress(order.shipping_address)}
+                </p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-current/10 font-mono text-xs">
-                <span className="opacity-70 uppercase">
-                  Pagamento: {order.payment_method}
-                </span>
-                <span className="font-bold text-sm">
-                  R$ {Number(order.total_amount).toFixed(2).replace(".", ",")}
-                </span>
+              <div className="sm:text-right">
+                <p className="opacity-60 text-[10px] uppercase">Total</p>
+                <p className="text-lg font-bold text-[#D90429]">
+                  {formatCurrency(order.total_amount ?? order.total)}
+                </p>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}
