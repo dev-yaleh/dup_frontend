@@ -1,23 +1,24 @@
-export const API_URL =
-  import.meta.env.VITE_API_URL || "https://dup-backend.onrender.com/api";
+export const API_URL = 
+import.meta.env.VITE_API_URL || "http://localhost:3333/api";
 
-export async function apiFetch<T>(
+export async function apiFetch<T = any>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
 ): Promise<T> {
-  const token = localStorage.getItem("dup_token");
+  const headers = new Headers(options.headers);
 
-  const headers: HeadersInit = {
-    ...(options.body instanceof FormData
-      ? {}
-      : { "Content-Type": "application/json" }),
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...options.headers,
-  };
+  if (
+    options.body &&
+    !(options.body instanceof FormData) &&
+    !headers.has("Content-Type")
+  ) {
+    headers.set("Content-Type", "application/json");
+  }
 
   const res = await fetch(`${API_URL}${endpoint}`, {
     ...options,
     headers,
+    credentials: "include", // envia o cookie HttpOnly automaticamente
   });
 
   if (!res.ok) {

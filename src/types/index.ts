@@ -78,3 +78,27 @@ export interface Order {
   created_at: string;
   items?: OrderItem[];
 }
+
+export interface ProductImageItem {
+  url: string;
+  thumbUrl?: string;
+  color: string;
+  isCover?: boolean;
+}
+
+export interface SizeStock {
+  size: string;
+  stock: number;
+  sku?: string;
+}
+
+export interface ProductVariantGroup {
+  color: string;
+  images: Array<{
+    preview: string;
+    file?: File;
+    existing?: ProductImageItem;
+    isCover: boolean;
+  }>;
+  sizes: SizeStock[];
+}
