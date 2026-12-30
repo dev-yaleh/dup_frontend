@@ -13,6 +13,7 @@ import { apiFetch } from "./services/api";
 import type { Category, Product } from "./types";
 import { AdminDashboard } from "./components/admin/AdminDashboard";
 import { AdminOrders } from "./components/admin/AdminOrders";
+import { ProductModal } from "./components/shop/ProductModal";
 
 type View =
   | "HOME"
@@ -38,7 +39,9 @@ function AppContent() {
   const [adminError, setAdminError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
 
+  // Estados dos produtos
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
 
   const loadProducts = () => {
     apiFetch<Product[]>("/products")
@@ -349,6 +352,13 @@ function AppContent() {
 
       <Footer />
       {!isAdmin && <CartDrawer onCheckout={() => setView("CHECKOUT")} />}
+
+      {selectedProduct && (
+        <ProductModal
+          product={selectedProduct}
+          onClose={() => setSelectedProduct(null)}
+        />
+      )}
     </div>
   );
 }
