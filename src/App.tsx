@@ -14,6 +14,7 @@ import type { Category, Product } from "./types";
 import { AdminDashboard } from "./components/admin/AdminDashboard";
 import { AdminOrders } from "./components/admin/AdminOrders";
 import { ProductModal } from "./components/shop/ProductModal";
+import { Checkout } from "./components/shop/Checkout";
 
 type View =
   | "HOME"
@@ -242,17 +243,14 @@ function AppContent() {
         )}
 
         {view === "CHECKOUT" && (
-          <section className="max-w-3xl mx-auto px-4 py-16">
-            <h2
-              className="text-3xl uppercase mb-4"
-              style={{ fontFamily: "'Anton', sans-serif" }}
-            >
-              Checkout
-            </h2>
-            <p className="font-mono text-xs opacity-70">
-              Tela de finalização de pedido (próximo bloco).
-            </p>
-          </section>
+          <Checkout
+            onBack={() => setView("HOME")}
+            onSuccess={() => {
+              loadProducts(); // Atualiza o estoque na Home após a compra!
+              setView("HOME");
+            }}
+            onRequireLogin={() => setView("USER_LOGIN")}
+          />
         )}
 
         {view === "ADMIN_LOGIN" && (
